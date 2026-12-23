@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs the whole kit against a pretend switch: backup, history, hidden secrets, alerts and old versions.
+# Runs the whole kit end to end: backup, history, hidden secrets, alerts and old versions.
 # Works in a temporary copy, so your own settings and backups are never touched. Needs Docker.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
