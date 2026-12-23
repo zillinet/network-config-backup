@@ -1,0 +1,5 @@
+# Live files: they hold your device list, passwords and backups. Never commit them here.
+/oxidized/*
+!/oxidized/hooks/
+!/oxidized/*.example
+/test/tmp/

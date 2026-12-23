@@ -1,0 +1,25 @@
+!
+version 15.2
+service password-encryption
+hostname core-sw-01
+!
+enable secret 9 $9$CANARYenable
+username admin privilege 15 secret 9 $9$CANARYuser
+!
+interface GigabitEthernet1/0/1
+ description Uplink
+ switchport mode trunk
+!
+router ospf 1
+ network 192.0.2.0 0.0.0.255 area 0
+!
+interface Vlan10
+ ip address 192.0.2.10 255.255.255.0
+ ip ospf message-digest-key 1 md5 7 CANARYospf
+!
+snmp-server community CANARYsnmp RO
+tacacs server TAC1
+ address ipv4 192.0.2.50
+ key 7 CANARYtacacs
+!
+end

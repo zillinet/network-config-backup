@@ -1,0 +1,7 @@
+# One device per line: name;ip;model
+# Add ;username;password;enable-password when a device has its own login.
+# Model names: https://github.com/ytti/oxidized/blob/master/docs/Supported-OS-Types.md
+#
+# core-sw-01;192.0.2.10;ios
+# edge-fw-01;192.0.2.1;fortios
+# branch-rtr-01;192.0.2.20;routeros;backup;its-own-password

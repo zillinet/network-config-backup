@@ -1,0 +1,8 @@
+# Mail server for email alerts. Only needed when EMAIL_TO is set in alerts.env.
+account default
+host smtp.example.com
+port 587
+tls on
+auth on
+user alerts@example.com
+password CHANGE_ME

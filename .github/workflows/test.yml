@@ -1,0 +1,21 @@
+name: test
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 1 * *" # monthly, in case something the kit depends on has changed
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: git ls-files '*.sh' | xargs shellcheck
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./test/run.sh

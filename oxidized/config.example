@@ -1,0 +1,80 @@
+---
+# Oxidized settings. Full reference: https://github.com/ytti/oxidized/blob/master/docs/Configuration.md
+# After an edit: docker compose restart
+
+# The account used for every device that has no login of its own in router.db.
+# Use a dedicated read-only account, never a personal admin login.
+username: CHANGE_ME
+password: CHANGE_ME
+
+# Seconds between backups of each device: 86400 is once a day, counted from the last start.
+interval: 86400
+threads: 10
+timeout: 20
+retries: 2
+
+# Lets backup-now.sh start a backup straight away.
+next_adds_job: true
+
+vars:
+  # Hides passwords and keys before anything is saved. Not every device type supports it:
+  # see "Secrets" in the README, and run check-secrets.sh after the first backup.
+  remove_secret: true
+
+input:
+  # SSH only. Telnet sends the password in clear text.
+  default: ssh
+  ssh:
+    # false accepts any host key. Strict checking needs a known_hosts file for the oxidized user:
+    # https://github.com/ytti/oxidized/blob/master/docs/Inputs.md
+    secure: false
+
+source:
+  default: csv
+  csv:
+    file: /home/oxidized/.config/oxidized/router.db
+    delimiter: !ruby/regexp /;/
+    map:
+      name: 0
+      ip: 1
+      model: 2
+      username: 3
+      password: 4
+    vars_map:
+      enable: 5
+
+output:
+  default: git
+  git:
+    user: Oxidized
+    email: oxidized@localhost
+    repo: /home/oxidized/.config/oxidized/configs.git
+    single_repo: true
+
+extensions:
+  oxidized-web:
+    load: true
+    # Inside the container. docker-compose.yml publishes it on 127.0.0.1 only.
+    listen: 0.0.0.0
+    port: 8888
+
+hooks:
+  alert_on_failure:
+    type: exec
+    events: [node_fail]
+    cmd: /home/oxidized/.config/oxidized/hooks/alert.sh
+    timeout: 30
+    async: true
+  # Copy the history to a private Git server, so it survives losing this machine.
+  # The key must be in PEM format: ssh-keygen -t rsa -b 4096 -m PEM -f oxidized/push_key
+  # push_offsite:
+  #   type: gitremote
+  #   events: [post_store]
+  #   remote_repo: git@git.example.com:network/configs.git
+  #   privatekey: /home/oxidized/.config/oxidized/push_key
+
+logger:
+  appenders:
+    # stderr, because Oxidized holds back stdout and docker compose logs would stay empty.
+    - type: stderr
+      level: :info

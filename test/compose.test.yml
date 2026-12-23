@@ -1,0 +1,21 @@
+# Added on top of docker-compose.yml by test/run.sh.
+name: network-config-backup-test
+
+services:
+  oxidized:
+    networks:
+      lab:
+        ipv4_address: 172.31.250.2
+  device:
+    build: test/device
+    volumes:
+      - ./test-data:/data
+    networks:
+      lab:
+        ipv4_address: 172.31.250.10
+
+networks:
+  lab:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
